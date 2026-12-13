@@ -1,0 +1,173 @@
+<!doctype html>
+<html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Operación K-brea</title>
+<style>
+:root{--navy:#172943;--blue:#2859a5;--pale:#edf3fc;--ink:#1e2b3d;--muted:#5b6a80;--line:#dce3ec}
+*{box-sizing:border-box}
+body{margin:0;background:#f4f6fa;color:var(--ink);font:17px/1.55 system-ui,Arial,sans-serif}
+header{background:var(--navy);color:#fff;padding:14px 16px}
+.wrap{max-width:720px;margin:auto}
+.top{display:flex;justify-content:space-between;align-items:center;gap:10px}
+h1{font-size:1.25rem;margin:0}
+nav{position:sticky;top:0;background:#fff;border-bottom:1px solid var(--line);padding:9px 16px;z-index:2}
+.dots{display:flex;gap:4px}
+.dots button{flex:1;height:30px;min-height:0;padding:11px 0;margin:0;background:transparent}
+.dots button i{display:block;height:8px;border-radius:5px;background:#d9e0ea}
+.dots button.done i{background:#8fb0e3}.dots button.now i{background:var(--navy)}
+#where{font-size:.85rem;color:var(--muted)}
+#home{min-height:38px;padding:6px 12px;font-size:.9rem}
+main{padding:18px 16px 30px}
+.card{background:#fff;border:1px solid var(--line);border-radius:16px;padding:20px}
+h2{margin:0 0 6px;font-size:1.35rem;line-height:1.3}
+h2:focus{outline:0}
+.hint{color:var(--muted);margin:0 0 14px}
+label{display:block;font-weight:700;margin:14px 0 5px}
+input[type=text],textarea{width:100%;border:1px solid #b9c5d6;border-radius:10px;padding:11px;font:inherit;color:inherit}
+textarea{min-height:110px;resize:vertical}
+button{font:inherit;font-weight:700;border:0;border-radius:10px;padding:11px 16px;min-height:46px;background:var(--blue);color:#fff;cursor:pointer}
+button.soft{background:#e6edf7;color:var(--ink)}
+button:focus-visible,input:focus-visible,textarea:focus-visible,summary:focus-visible{outline:3px solid #e09a4f;outline-offset:2px}
+.choice{display:block;width:100%;text-align:left;background:#fff;color:var(--ink);border:2px solid var(--line);margin:8px 0;font-weight:400}
+.choice b{display:block}.choice small{color:var(--muted)}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chips button{background:#fff;color:var(--ink);border:2px solid var(--line)}
+.choice[aria-pressed=true],.chips button[aria-pressed=true]{border-color:var(--blue);background:var(--pale)}
+.ev{display:flex;gap:12px;align-items:flex-start;border:2px solid var(--line);border-radius:12px;padding:12px;margin:9px 0;font-weight:400}
+label.ev{cursor:pointer}
+.ev input{width:22px;height:22px;flex:none;margin-top:2px}
+.ev b{display:block}
+.ev:has(input:checked){border-color:var(--blue);background:var(--pale)}
+details{border:1px solid var(--line);border-radius:12px;padding:10px 12px;margin-bottom:14px;background:#fbfcfe}
+summary{cursor:pointer;font-weight:700;color:var(--blue)}
+.note{background:#fff5e9;border-left:4px solid #c87935;padding:10px 14px;border-radius:8px;margin:14px 0}
+.count{font-weight:700}
+.row{display:flex;justify-content:space-between;gap:10px;margin-top:16px}
+.row .push{margin-left:auto}
+#report h3{font-size:1rem;margin:18px 0 4px;color:var(--blue)}
+#report p{margin:0 0 6px;white-space:pre-wrap;overflow-wrap:anywhere}
+.empty{color:#9a5a1c;font-style:italic}
+.check{display:flex;gap:10px;font-weight:400;margin:8px 0}
+.check input{width:22px;height:22px;flex:none}
+footer{text-align:center;max-width:720px;margin:auto;padding:0 16px 30px;font-size:.85rem;color:var(--muted)}
+[hidden]{display:none!important}
+#print{display:none}
+@media print{
+ body{background:#fff;font-size:12pt}
+ header,nav,main,footer{display:none!important}
+ #print{display:block}
+ #print h1{font-size:18pt}#print h2{font-size:14pt;margin:22px 0 4px;border-top:1px solid #999;padding-top:10px;break-after:avoid}#print h3{font-size:12pt;margin:12px 0 3px;break-after:avoid}
+ #print p{margin:0 0 5px;white-space:pre-wrap;overflow-wrap:anywhere}
+}
+</style></head><body>
+<header><div class="wrap top"><h1>Operación K-brea</h1></div></header>
+<nav><div class="wrap"><div class="top"><div id="where"></div><button type="button" class="soft" id="home" data-go="0">⌂ Inicio</button></div><div class="dots" id="dots"></div></div></nav>
+<main><div class="wrap"><div class="card" id="screen"></div><div class="row" id="moves"></div></div></main>
+<footer>
+<p>Material académico · K-brea S.A. es una empresa ficticia</p>
+</footer>
+<div id="print"></div>
+<script>
+const cases=[
+{title:"Caso 1 · El pedido que no llega",tag:"Compra en línea · Entrega",brief:"Clientes que compraron en la página web reportan que sus pedidos llegaron después de la fecha indicada o que no recibieron información clara sobre el estado de la entrega.",ev:[["Registro de pedidos","En una revisión de 40 pedidos del último mes, 13 aparecen como entregados después de la fecha prometida."],["Mensaje de cliente","“La página decía que llegaba el martes. El jueves todavía no sabía dónde estaba mi compra”."],["Registro de atención","En 9 de los 13 pedidos tardíos, el cliente contactó al servicio de atención para preguntar por el envío."],["Información del sitio","La página muestra un plazo estimado, pero no explica qué canal debe utilizarse si el pedido se retrasa."],["Testimonio interno","Un agente comenta: “A veces vemos que el pedido está demorado, pero no tenemos una fecha nueva para darle al cliente”."]]},
+{title:"Caso 2 · La experiencia depende de quién atienda",tag:"Tienda física · Atención",brief:"Clientes de distintas sucursales describen experiencias diferentes al solicitar información sobre un mismo producto. La gerencia recibió comentarios sobre respuestas contradictorias y trato inconsistente.",ev:[["Encuesta de salida","De 30 respuestas recogidas en dos sucursales, 11 mencionan que recibieron información diferente sobre las condiciones de cambio."],["Comentario de cliente","“En la primera tienda me dijeron que sí podía cambiarlo. En la otra me dijeron que no, y nadie me explicó por qué”."],["Observación","Durante una visita, dos trabajadores respondieron de manera distinta a la misma pregunta sobre disponibilidad y cambios."],["Documento disponible","La guía de atención encontrada en una sucursal tiene una fecha de actualización de hace dos años."],["Testimonio interno","“Cada quien termina explicando el procedimiento como lo aprendió. No siempre nos informan cuando cambia algo”."]]},
+{title:"Caso 3 · La devolución interminable",tag:"Posventa · Cambios y devoluciones",brief:"Una clienta solicita el cambio de un producto que llegó con una pieza defectuosa. Su caso pasa por varios contactos con K-brea y, después de varios días, no tiene una respuesta definitiva.",ev:[["Cronología","Día 1: reporta el defecto por correo. Día 3: le solicitan fotografías. Día 5: las envía. Día 8: vuelve a escribir porque no ha recibido respuesta."],["Correo automático","Confirma que la solicitud fue recibida, pero no indica plazo de respuesta ni número de seguimiento."],["Registro interno","El caso aparece en dos áreas: una lo clasifica como garantía y otra como solicitud de cambio."],["Testimonio de clienta","“No sé si debo esperar, volver a escribir o llevar el producto a una tienda”."],["Política publicada","La página contiene instrucciones generales, pero no explica qué hacer cuando el producto llega con una pieza defectuosa."]]},
+{title:"Caso 4 · El mensaje que nadie responde",tag:"Canales digitales · WhatsApp y redes",brief:"K-brea promociona WhatsApp y redes sociales como canales para resolver dudas. Algunos clientes afirman que deben repetir sus consultas o acudir a otro canal para obtener respuesta.",ev:[["Muestra de conversaciones","En una revisión de 20 conversaciones de WhatsApp, 8 recibieron su primera respuesta después de más de 6 horas."],["Comentario en redes","“Escribí por Instagram y me mandaron a WhatsApp. En WhatsApp me pidieron explicar todo otra vez”."],["Registro de canales","Instagram y WhatsApp se gestionan en herramientas separadas. No aparece un historial compartido de atención."],["Respuesta automática","WhatsApp informa el horario de atención, pero no cuánto puede tardar una respuesta."],["Testimonio de agente","“Cuando alguien viene de otro canal, muchas veces no sabemos qué le habían contestado antes”."]]},
+{title:"Caso 5 · El precio cambia al pagar",tag:"Información comercial · Pago",brief:"Algunos compradores dicen que el total al finalizar la compra es diferente del precio que creían que iban a pagar. La gerencia solicita revisar cómo se presenta la información durante el proceso.",ev:[["Prueba de compra","En una compra de prueba, el resumen final incluye un costo de envío que no aparecía en la ficha inicial del producto."],["Comentarios de clientes","Tres comentarios recientes mencionan: “Pensé que ese era el precio final” y “Me enteré del envío cuando ya iba a pagar”."],["Ficha de producto","En cinco fichas revisadas, el precio aparece destacado. La información sobre costos adicionales está en otra sección."],["Registro de abandono","El reporte muestra sesiones que terminan en la pantalla de pago. No identifica por qué cada persona abandonó."],["Testimonio de atención","“Nos llaman para preguntar por qué el valor del carrito es mayor que el precio que vieron en el producto”."]]}
+];
+const STEPS=["Inicio","Expediente","Problema","Evidencias","Punto de contacto","Expectativa","Consecuencias","Hechos y dudas","Prioridad","Informe"];
+const STAGES=["Información y promoción","Compra","Pago","Entrega","Atención","Cambios y devoluciones"];
+const RUBRIC=["El problema está claramente definido","Las consecuencias se explican con lógica","Mostramos por qué le importa a la gerencia","La exposición es clara y convincente"];
+const MAIN=[2,6,8];
+const KEY="kbrea-v2";
+const fresh=()=>({name:"",team:"",caso:null,step:0,answers:{}});
+let S=fresh(),stored=true;
+try{S=Object.assign(S,JSON.parse(localStorage.getItem(KEY)||"{}"))}catch(e){stored=false}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(S));stored=true}catch(e){stored=false}}
+const $=id=>document.getElementById(id);
+const esc=t=>String(t).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const ans=()=>S.answers[S.caso]||(S.answers[S.caso]={picked:[],stages:[],rubric:[]});
+const val=k=>ans()[k]||"";
+const area=(k,label,ph)=>`<label for="f-${k}">${label}</label><textarea id="f-${k}" data-k="${k}" placeholder="${ph||""}">${esc(val(k))}</textarea>`;
+const head=(t,h)=>`<h2 tabindex="-1">${t}</h2>${h?`<p class="hint">${h}</p>`:""}`;
+const evList=()=>cases[S.caso].ev.map((e,i)=>`<div class="ev"><div><b>${i+1}. ${e[0]}</b>${e[1]}</div></div>`).join("");
+const peek=()=>`<details><summary>Ver el expediente</summary><p>${cases[S.caso].brief}</p>${evList()}</details>`;
+
+const views=[
+()=>head("Son una firma consultora","K-brea S.A., empresa colombiana de productos para el hogar y uso personal (tiendas, web y mensajería), recibe comentarios negativos. La gerencia quiere entender qué pasa.")+
+ `<div class="note"><b>Regla de oro:</b> primero demuestren el problema con evidencias. Todavía no propongan soluciones.</div>
+ <label for="name">Tu nombre</label><input type="text" id="name" data-top="name" value="${esc(S.name)}" autocomplete="name">
+ <label for="team">Equipo (3 a 5 personas)</label><input type="text" id="team" data-top="team" value="${esc(S.team)}" placeholder="Ej. Equipo 2">
+ <label>Elijan el expediente asignado</label>`+
+ cases.map((c,i)=>`<button type="button" class="choice" data-case="${i}" aria-pressed="${S.caso===i}"><b>${c.title}</b><small>${c.tag}</small></button>`).join(""),
+()=>{const c=cases[S.caso];return head(c.title,c.tag)+`<p>${c.brief}</p>${evList()}<div class="note">La información es parcial: una queja no representa a todos los clientes.</div>`},
+()=>head("¿Cuál es el problema principal?","No repitan la queja: expliquen qué está fallando.")+peek()+area("problem","Nuestro diagnóstico","El problema es que…"),
+()=>head("¿Qué evidencias lo demuestran?",`Marquen al menos tres. <span class="count" id="count">${countText()}</span>`)+
+ cases[S.caso].ev.map((e,i)=>`<label class="ev"><input type="checkbox" data-ev="${i}" ${ans().picked.includes(i)?"checked":""}><span><b>${e[0]}</b>${e[1]}</span></label>`).join("")+
+ area("why","¿Por qué respaldan el diagnóstico?"),
+()=>head("¿Dónde ocurre el problema?","Toquen la etapa o etapas del recorrido del cliente.")+peek()+
+ `<div class="chips">${STAGES.map((s,i)=>`<button type="button" data-stage="${i}" aria-pressed="${ans().stages.includes(i)}">${s}</button>`).join("")}</div>`+
+ area("touch","Expliquen su elección"),
+()=>head("Expectativa frente a experiencia")+peek()+area("expected","El cliente esperaba…")+area("received","…pero recibió"),
+()=>head("¿Qué puede pasar si continúa?")+peek()+area("cClient","Consecuencias para el cliente")+area("cCompany","Consecuencias para K-brea"),
+()=>head("Separen hechos de suposiciones","No todo lo que parece obvio está probado.")+peek()+
+ area("sure","Hechos comprobables","Lo que el expediente muestra")+area("guess","Hipótesis","Lo que creemos, pero no está probado")+
+ area("verify","¿Qué evidencia adicional necesitarían para estar seguros?"),
+()=>head("¿Por qué debe importarle a la gerencia?")+peek()+area("priority","Nuestro argumento"),
+()=>head("Informe para la gerencia","En 3 a 5 minutos, presenten solo estos tres puntos.")+`<div id="report">${report()}</div>
+ <h3>Antes de exponer</h3>${RUBRIC.map((r,i)=>`<label class="check"><input type="checkbox" data-rub="${i}" ${(ans().rubric||[]).includes(i)?"checked":""}>${r}</label>`).join("")}`
+];
+function countText(){return `Llevan ${ans().picked.length}.`}
+function sections(){
+ const a=ans(),c=cases[S.caso],v=k=>(a[k]||"").trim();
+ const join=(...p)=>p.filter(x=>x[1]).map(x=>x[0]?x[0]+": "+x[1]:x[1]).join("\n");
+ return [
+  [2,"Problema principal",v("problem")],
+  [3,`Evidencias (${a.picked.length})`,join(["",[...a.picked].sort().map(i=>`• ${c.ev[i][0]}: ${c.ev[i][1]}`).join("\n")],["Por qué",v("why")])],
+  [4,"Punto de contacto",join(["Etapa",[...a.stages].sort().map(i=>STAGES[i]).join(", ")],["",v("touch")])],
+  [5,"Expectativa y experiencia",join(["Esperaba",v("expected")],["Recibió",v("received")])],
+  [6,"Consecuencias",join(["Cliente",v("cClient")],["K-brea",v("cCompany")])],
+  [7,"Hechos, hipótesis y dudas",join(["Hechos",v("sure")],["Hipótesis",v("guess")],["Por comprobar",v("verify")])],
+  [8,"Por qué importa",v("priority")]];
+}
+function report(forPrint){
+ const part=list=>list.map(([step,t,body])=>`<h3>${t}</h3>`+(body?`<p>${esc(body)}</p>`:
+   forPrint?`<p class="empty">Sin responder</p>`:`<button type="button" class="soft" data-go="${step}">Falta: completar</button>`)).join("");
+ const all=sections(),main=all.filter(x=>MAIN.includes(x[0]));
+ return `<p><b>${esc(cases[S.caso].title)}</b>\n${esc(S.team||"Equipo sin nombre")}${S.name?" · "+esc(S.name):""}</p>`+part(main)+
+  (forPrint?`<h2>Anexo: análisis de respaldo</h2>`+part(all.filter(x=>!MAIN.includes(x[0]))):"");
+}
+function fillPrint(){$("print").innerHTML=S.caso===null?"<p>Elijan un expediente para generar el informe.</p>":`<h1>Operación K-brea · Informe de consultoría</h1>${report(true)}`}
+window.addEventListener("beforeprint",fillPrint);
+
+function render(){
+ if(S.caso===null)S.step=0;
+ const n=S.step;
+ $("screen").innerHTML=views[n]()+(stored?"":`<p class="note">Este navegador no está guardando las respuestas. No cierren la página antes de guardar el PDF.</p>`);
+ $("where").textContent=`Paso ${n+1} de ${STEPS.length} · ${STEPS[n]}`+(S.caso===null?"":` · Caso ${S.caso+1}`);
+ $("home").hidden=n===0;
+ $("dots").innerHTML=STEPS.map((s,i)=>`<button type="button" data-go="${i}" class="${i===n?"now":i<n?"done":""}" aria-label="${s}" ${S.caso===null&&i?"disabled":""}><i></i></button>`).join("");
+ $("moves").innerHTML=(n?`<button type="button" class="soft" data-go="${n-1}">← Atrás</button>`:"")+
+  (n<STEPS.length-1?`<button type="button" class="push" data-go="${n+1}" ${S.caso===null?"disabled":""}>${S.caso===null?"Elijan un expediente":"Siguiente →"}</button>`
+   :`<button type="button" class="push" id="pdf">Guardar como PDF</button>`);
+}
+function go(n){S.step=n;save();render();window.scrollTo(0,0);$("screen").querySelector("h2").focus({preventScroll:true})}
+function toggle(list,i){const p=list.indexOf(i);p<0?list.push(i):list.splice(p,1)}
+
+document.addEventListener("click",e=>{
+ const b=e.target.closest("button");if(!b)return;const d=b.dataset;
+ if(d.go!==undefined)go(+d.go);
+ else if(d.case!==undefined){S.caso=+d.case;save();render()}
+ else if(d.stage!==undefined){toggle(ans().stages,+d.stage);save();b.setAttribute("aria-pressed",ans().stages.includes(+d.stage))}
+ else if(b.id==="pdf"){fillPrint();window.print()}
+});
+document.addEventListener("input",e=>{
+ const t=e.target,d=t.dataset;
+ if(d.top)S[d.top]=t.value;
+ else if(d.k)ans()[d.k]=t.value;
+ else if(d.ev!==undefined){toggle(ans().picked,+d.ev);$("count").textContent=countText()}
+ else if(d.rub!==undefined)toggle(ans().rubric||(ans().rubric=[]),+d.rub);
+ else return;
+ save();
+});
+render();
+</script></body></html>
