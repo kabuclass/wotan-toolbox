@@ -1,0 +1,717 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Historia de la Comunicación</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Playfair+Display:wght@500;600;700&display=swap" rel="stylesheet">
+
+<style>
+:root {
+  --bg: #f7f4ef;
+  --surface: #ffffff;
+  --ink: #1a1f2e;
+  --muted: #5c6578;
+  --line: #e2ddd4;
+  --accent1: #8b5e3c;
+  --accent2: #3d6b5a;
+  --accent3: #b07d3a;
+  --accent4: #3a6b85;
+  --accent5: #6b4f8a;
+  --radius: 12px;
+  --shadow: 0 4px 20px rgba(26, 31, 46, 0.06);
+  --shadow-hover: 0 12px 32px rgba(26, 31, 46, 0.12);
+}
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body {
+  font-family: 'Inter', system-ui, sans-serif;
+  background: var(--bg);
+  color: var(--ink);
+  line-height: 1.55;
+  -webkit-font-smoothing: antialiased;
+}
+.hero {
+  background: linear-gradient(145deg, #1e2a38 0%, #2c3e50 100%);
+  color: white;
+  padding: 64px 24px 72px;
+  text-align: center;
+  position: relative;
+  overflow: hidden;
+}
+.hero::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(circle at 20% 50%, rgba(255,255,255,0.06) 0%, transparent 50%),
+              radial-gradient(circle at 80% 20%, rgba(255,255,255,0.04) 0%, transparent 40%);
+  pointer-events: none;
+}
+.hero h1 {
+  font-family: 'Playfair Display', Georgia, serif;
+  font-size: clamp(2rem, 5vw, 3.1rem);
+  font-weight: 600;
+  letter-spacing: -0.02em;
+  margin-bottom: 12px;
+  position: relative;
+}
+.hero p {
+  font-size: 1.05rem;
+  opacity: 0.85;
+  max-width: 480px;
+  margin: 0 auto;
+  position: relative;
+}
+.nav-wrapper {
+  position: sticky;
+  top: 0;
+  z-index: 100;
+  background: rgba(247, 244, 239, 0.92);
+  backdrop-filter: blur(12px);
+  border-bottom: 1px solid var(--line);
+  padding: 12px 0;
+}
+.nav {
+  max-width: 960px;
+  margin: 0 auto;
+  display: flex;
+  gap: 6px;
+  padding: 0 20px;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+.nav::-webkit-scrollbar { display: none; }
+.nav a {
+  flex-shrink: 0;
+  text-decoration: none;
+  color: var(--muted);
+  font-size: 0.82rem;
+  font-weight: 600;
+  padding: 8px 14px;
+  border-radius: 999px;
+  transition: all 0.2s ease;
+  white-space: nowrap;
+}
+.nav a:hover,
+.nav a.active {
+  background: var(--ink);
+  color: white;
+}
+.contenedor {
+  max-width: 960px;
+  margin: 0 auto;
+  padding: 48px 20px 80px;
+}
+.etapa {
+  position: relative;
+  margin-bottom: 64px;
+  opacity: 0;
+  transform: translateY(28px);
+  transition: opacity 0.6s ease, transform 0.6s ease;
+}
+.etapa.visible {
+  opacity: 1;
+  transform: translateY(0);
+}
+.etapa-header {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  margin-bottom: 28px;
+}
+.etapa-number {
+  width: 48px;
+  height: 48px;
+  border-radius: 50%;
+  background: var(--color);
+  color: white;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-weight: 700;
+  font-size: 1.1rem;
+  flex-shrink: 0;
+  box-shadow: 0 4px 12px color-mix(in srgb, var(--color) 40%, transparent);
+}
+.etapa h2 {
+  font-family: 'Playfair Display', Georgia, serif;
+  font-size: 1.55rem;
+  font-weight: 600;
+  color: var(--ink);
+}
+.etapa-line {
+  position: absolute;
+  left: 23px;
+  top: 56px;
+  bottom: -40px;
+  width: 2px;
+  background: linear-gradient(to bottom, var(--color), transparent);
+  opacity: 0.35;
+  z-index: 0;
+}
+.etapa:last-of-type .etapa-line { display: none; }
+.eventos {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+  gap: 18px;
+  position: relative;
+  z-index: 1;
+  margin-left: 12px;
+}
+.evento {
+  background: var(--surface);
+  border-radius: var(--radius);
+  overflow: hidden;
+  box-shadow: var(--shadow);
+  border: 1px solid rgba(0,0,0,0.04);
+  transition: transform 0.25s ease, box-shadow 0.25s ease;
+  display: flex;
+  flex-direction: column;
+  cursor: default;
+  position: relative;
+}
+.evento.has-image {
+  cursor: pointer;
+}
+.evento.has-image:hover {
+  transform: translateY(-4px);
+  box-shadow: var(--shadow-hover);
+}
+.evento-img {
+  width: 100%;
+  height: 150px;
+  object-fit: cover;
+  background: #e8e4dc;
+  display: block;
+  transition: transform 0.35s ease;
+}
+.evento.has-image:hover .evento-img {
+  transform: scale(1.04);
+}
+.evento-body {
+  padding: 18px 18px 20px;
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+}
+.fecha {
+  color: var(--color);
+  font-weight: 700;
+  font-size: 0.78rem;
+  letter-spacing: 0.03em;
+  text-transform: uppercase;
+  margin-bottom: 6px;
+}
+.evento h3 {
+  font-size: 1.05rem;
+  font-weight: 600;
+  margin-bottom: 8px;
+  color: var(--ink);
+}
+.evento p {
+  font-size: 0.9rem;
+  color: var(--muted);
+  line-height: 1.55;
+  flex: 1;
+}
+.view-hint {
+  display: none;
+  margin-top: 12px;
+  font-size: 0.78rem;
+  font-weight: 600;
+  color: var(--color);
+  align-items: center;
+  gap: 6px;
+}
+.evento.has-image .view-hint {
+  display: inline-flex;
+}
+.lightbox {
+  position: fixed;
+  inset: 0;
+  z-index: 1000;
+  background: rgba(10, 12, 18, 0.92);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  opacity: 0;
+  visibility: hidden;
+  transition: opacity 0.3s ease, visibility 0.3s ease;
+  padding: 24px;
+}
+.lightbox.open {
+  opacity: 1;
+  visibility: visible;
+}
+.lightbox-content {
+  position: relative;
+  max-width: 920px;
+  width: 100%;
+  max-height: 90vh;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  transform: scale(0.96);
+  transition: transform 0.3s ease;
+}
+.lightbox.open .lightbox-content {
+  transform: scale(1);
+}
+.lightbox-img {
+  max-width: 100%;
+  max-height: 75vh;
+  object-fit: contain;
+  border-radius: 8px;
+  box-shadow: 0 20px 60px rgba(0,0,0,0.45);
+  background: #111;
+}
+.lightbox-caption {
+  margin-top: 18px;
+  color: rgba(255,255,255,0.9);
+  text-align: center;
+  font-size: 0.95rem;
+  max-width: 600px;
+  line-height: 1.5;
+}
+.lightbox-close {
+  position: absolute;
+  top: -48px;
+  right: 0;
+  background: transparent;
+  border: none;
+  color: white;
+  font-size: 1.8rem;
+  cursor: pointer;
+  width: 44px;
+  height: 44px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 50%;
+  transition: background 0.2s;
+}
+.lightbox-close:hover {
+  background: rgba(255,255,255,0.12);
+}
+.conclusion {
+  background: linear-gradient(145deg, #1e2a38 0%, #2c3e50 100%);
+  color: white;
+  text-align: center;
+  padding: 48px 32px;
+  border-radius: 16px;
+  margin-top: 20px;
+  position: relative;
+  overflow: hidden;
+}
+.conclusion::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(circle at 70% 30%, rgba(255,255,255,0.06) 0%, transparent 50%);
+  pointer-events: none;
+}
+.conclusion h3 {
+  font-family: 'Playfair Display', Georgia, serif;
+  font-size: 1.6rem;
+  font-weight: 600;
+  margin-bottom: 14px;
+  position: relative;
+}
+.conclusion p {
+  font-size: 1rem;
+  opacity: 0.9;
+  max-width: 560px;
+  margin: 0 auto;
+  line-height: 1.65;
+  position: relative;
+}
+footer {
+  text-align: center;
+  padding: 32px 20px;
+  font-size: 0.8rem;
+  color: var(--muted);
+}
+@media (max-width: 640px) {
+  .hero { padding: 48px 20px 56px; }
+  .etapa-header { gap: 12px; }
+  .etapa-number { width: 40px; height: 40px; font-size: 1rem; }
+  .etapa h2 { font-size: 1.3rem; }
+  .eventos { margin-left: 0; }
+  .etapa-line { left: 19px; }
+  .lightbox-close { top: -40px; }
+}
+@media print {
+  body { background: white; }
+  .nav-wrapper, .lightbox, .view-hint { display: none !important; }
+  .hero { background: #1e2a38 !important; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  .evento { box-shadow: none; border: 1px solid #ddd; break-inside: avoid; }
+  .etapa { opacity: 1 !important; transform: none !important; }
+  .etapa-line { display: none; }
+}
+</style>
+</head>
+<body>
+
+<header class="hero">
+  <h1>Historia de la comunicación</h1>
+  <p>Un recorrido por la evolución de cómo los seres humanos compartimos ideas, noticias y cultura</p>
+</header>
+
+<div class="nav-wrapper">
+  <nav class="nav" id="nav">
+    <a href="#prehistoria">Prehistoria</a>
+    <a href="#escritura">Escritura</a>
+    <a href="#imprenta">Imprenta</a>
+    <a href="#electrica">Era eléctrica</a>
+    <a href="#digital">Era digital</a>
+  </nav>
+</div>
+
+<div class="contenedor">
+
+  <!-- 01 PREHISTORIA -->
+  <section class="etapa" id="prehistoria" style="--color: var(--accent1)">
+    <div class="etapa-line"></div>
+    <div class="etapa-header">
+      <div class="etapa-number">01</div>
+      <h2>Prehistoria</h2>
+    </div>
+    <div class="eventos">
+      <article class="evento has-image"
+        data-img="assets/img/lascaux.jpg"
+        data-caption="Pinturas rupestres de la cueva de Lascaux (Francia). Representaciones de animales de hace más de 17.000 años.">
+        <img class="evento-img" src="assets/img/lascaux.jpg" alt="Pinturas de Lascaux" loading="lazy"
+             onerror="this.src='https://upload.wikimedia.org/wikipedia/commons/thumb/2/2e/Peinture_Grotte_de_Lascaux.jpg/640px-Peinture_Grotte_de_Lascaux.jpg'">
+        <div class="evento-body">
+          <div class="fecha">Hace más de 30.000 años</div>
+          <h3>Pinturas rupestres</h3>
+          <p>Representaciones de animales, personas y rituales en las paredes de cuevas como Lascaux y Altamira.</p>
+          <span class="view-hint">Ver imagen →</span>
+        </div>
+      </article>
+
+      <article class="evento has-image"
+        data-img="assets/img/oral-tradition.jpg"
+        data-caption="Tradición oral: el conocimiento y las historias se transmitían de generación en generación alrededor del fuego.">
+        <img class="evento-img" src="assets/img/oral-tradition.jpg" alt="Tradición oral" loading="lazy">
+        <div class="evento-body">
+          <div class="fecha">Desde tiempos remotos</div>
+          <h3>Tradición oral</h3>
+          <p>Transmisión de historias, mitos, conocimientos y experiencias mediante la palabra hablada de generación en generación.</p>
+          <span class="view-hint">Ver imagen →</span>
+        </div>
+      </article>
+
+      <article class="evento has-image"
+        data-img="assets/img/gestos-senales.png"
+        data-caption="Reconstrucciones de homínidos que ilustran la comunicación gestual y el uso de herramientas en la prehistoria.">
+        <img class="evento-img" src="assets/img/gestos-senales.png" alt="Gestos y señales" loading="lazy">
+        <div class="evento-body">
+          <div class="fecha">Prehistoria</div>
+          <h3>Gestos y señales</h3>
+          <p>Uso de sonidos, movimientos corporales, humo, tambores y otros recursos para comunicarse a distancia.</p>
+          <span class="view-hint">Ver imagen →</span>
+        </div>
+      </article>
+    </div>
+  </section>
+
+  <!-- 02 ESCRITURA -->
+  <section class="etapa" id="escritura" style="--color: var(--accent2)">
+    <div class="etapa-line"></div>
+    <div class="etapa-header">
+      <div class="etapa-number">02</div>
+      <h2>Antigüedad y escritura</h2>
+    </div>
+    <div class="eventos">
+      <article class="evento has-image"
+        data-img="assets/img/cuniforme.jpeg"
+        data-caption="Tablilla de escritura cuneiforme. Uno de los primeros sistemas de escritura conocidos, surgido en Mesopotamia.">
+        <img class="evento-img" src="assets/img/cuniforme.jpeg" alt="Tablilla cuneiforme" loading="lazy"
+             onerror="this.src='https://upload.wikimedia.org/wikipedia/commons/thumb/5/5a/Cuneiform_tablet_from_Kish.jpg/640px-Cuneiform_tablet_from_Kish.jpg'">
+        <div class="evento-body">
+          <div class="fecha">≈ 3200 a. C.</div>
+          <h3>Escritura cuneiforme</h3>
+          <p>Surge en Mesopotamia para registrar información comercial, legal y administrativa sobre tablillas de arcilla.</p>
+          <span class="view-hint">Ver imagen →</span>
+        </div>
+      </article>
+
+      <article class="evento has-image"
+        data-img="assets/img/jeroglificos%20egipcios.jpeg"
+        data-caption="Relieve egipcio con jeroglíficos. El dios Thot, asociado a la escritura y el conocimiento.">
+        <img class="evento-img" src="assets/img/jeroglificos%20egipcios.jpeg" alt="Jeroglíficos egipcios" loading="lazy">
+        <div class="evento-body">
+          <div class="fecha">≈ 3000 a. C.</div>
+          <h3>Jeroglíficos egipcios</h3>
+          <p>Sistema de escritura monumental y religiosa utilizado por los antiguos egipcios sobre piedra y papiro.</p>
+          <span class="view-hint">Ver imagen →</span>
+        </div>
+      </article>
+
+      <article class="evento has-image"
+        data-img="assets/img/alfabeto%20fenicio.jpeg"
+        data-caption="Inscripción en alfabeto fenicio. Este sistema alfabético influyó en los alfabetos griego y latino.">
+        <img class="evento-img" src="assets/img/alfabeto%20fenicio.jpeg" alt="Alfabeto fenicio" loading="lazy">
+        <div class="evento-body">
+          <div class="fecha">≈ 1200 a. C.</div>
+          <h3>Alfabeto fenicio</h3>
+          <p>Un sistema alfabético que influyó decisivamente en los alfabetos griego, latino y muchos otros posteriores.</p>
+          <span class="view-hint">Ver imagen →</span>
+        </div>
+      </article>
+
+      <article class="evento has-image"
+        data-img="assets/img/papel%20en%20china.jpeg"
+        data-caption="Ilustración del proceso tradicional de fabricación de papel en China, atribuido históricamente a Cai Lun.">
+        <img class="evento-img" src="assets/img/papel%20en%20china.jpeg" alt="Papel en China" loading="lazy">
+        <div class="evento-body">
+          <div class="fecha">≈ 105 d. C.</div>
+          <h3>Papel en China</h3>
+          <p>Perfeccionamiento de la fabricación del papel, tradicionalmente atribuido a Cai Lun. Revolucionó el soporte de la escritura.</p>
+          <span class="view-hint">Ver imagen →</span>
+        </div>
+      </article>
+    </div>
+  </section>
+
+  <!-- 03 IMPRENTA -->
+  <section class="etapa" id="imprenta" style="--color: var(--accent3)">
+    <div class="etapa-line"></div>
+    <div class="etapa-header">
+      <div class="etapa-number">03</div>
+      <h2>Revolución de la imprenta</h2>
+    </div>
+    <div class="eventos">
+      <article class="evento has-image"
+        data-img="assets/img/imprenta.jpeg"
+        data-caption="La imprenta de tipos móviles de Gutenberg permitió reproducir textos a gran escala y transformó el acceso al conocimiento.">
+        <img class="evento-img" src="assets/img/imprenta.jpeg" alt="Imprenta de Gutenberg" loading="lazy"
+             onerror="this.src='https://upload.wikimedia.org/wikipedia/commons/thumb/f/f1/Gutenberg-bible.jpg/640px-Gutenberg-bible.jpg'">
+        <div class="evento-body">
+          <div class="fecha">Década de 1450</div>
+          <h3>Imprenta de Gutenberg</h3>
+          <p>Los tipos móviles permitieron reproducir textos en mayor cantidad y a menor coste, transformando el acceso al conocimiento.</p>
+          <span class="view-hint">Ver imagen →</span>
+        </div>
+      </article>
+
+      <article class="evento has-image"
+        data-img="assets/img/bliblia%20de%20gutenberg.jpg"
+        data-caption="Ejemplar de la Biblia de Gutenberg, una de las primeras grandes obras impresas con tipos móviles en Europa (c. 1455).">
+        <img class="evento-img" src="assets/img/bliblia%20de%20gutenberg.jpg" alt="Biblia de Gutenberg" loading="lazy"
+             onerror="this.src='https://upload.wikimedia.org/wikipedia/commons/thumb/b/b0/Gutenberg_Bible.jpg/640px-Gutenberg_Bible.jpg'">
+        <div class="evento-body">
+          <div class="fecha">≈ 1455</div>
+          <h3>Biblia de Gutenberg</h3>
+          <p>Una de las primeras grandes obras impresas en Europa con tipos móviles. Símbolo del inicio de la cultura impresa.</p>
+          <span class="view-hint">Ver imagen →</span>
+        </div>
+      </article>
+    </div>
+  </section>
+
+  <!-- 04 ELÉCTRICA -->
+  <section class="etapa" id="electrica" style="--color: var(--accent4)">
+    <div class="etapa-line"></div>
+    <div class="etapa-header">
+      <div class="etapa-number">04</div>
+      <h2>Era eléctrica y audiovisual</h2>
+    </div>
+    <div class="eventos">
+      <article class="evento has-image"
+        data-img="assets/img/tel%C3%A9grafo.jpg"
+        data-caption="Aparato de telégrafo Morse con llave y receptor. Permitió la transmisión de mensajes a larga distancia mediante señales eléctricas.">
+        <img class="evento-img" src="assets/img/tel%C3%A9grafo.jpg" alt="Telégrafo" loading="lazy">
+        <div class="evento-body">
+          <div class="fecha">1837–1844</div>
+          <h3>Telégrafo</h3>
+          <p>Samuel Morse desarrolló un sistema que permitió transmitir mensajes mediante señales eléctricas a larga distancia.</p>
+          <span class="view-hint">Ver imagen →</span>
+        </div>
+      </article>
+
+      <article class="evento has-image"
+        data-img="assets/img/telefono.jpg"
+        data-caption="Teléfono de pared de principios del siglo XX. El invento de Alexander Graham Bell hizo posible transmitir la voz humana a distancia.">
+        <img class="evento-img" src="assets/img/telefono.jpg" alt="Teléfono antiguo" loading="lazy">
+        <div class="evento-body">
+          <div class="fecha">1876</div>
+          <h3>Teléfono</h3>
+          <p>Alexander Graham Bell hizo posible transmitir la voz humana a distancia a través de cables eléctricos.</p>
+          <span class="view-hint">Ver imagen →</span>
+        </div>
+      </article>
+
+      <article class="evento has-image"
+        data-img="assets/img/radio.jpg"
+        data-caption="Guglielmo Marconi con su equipo de radio. Pionero de la comunicación inalámbrica por ondas de radio.">
+        <img class="evento-img" src="assets/img/radio.jpg" alt="Marconi y la radio" loading="lazy">
+        <div class="evento-body">
+          <div class="fecha">1895–1901</div>
+          <h3>Radio</h3>
+          <p>Guglielmo Marconi impulsó el desarrollo de la comunicación inalámbrica por ondas de radio a través del Atlántico.</p>
+          <span class="view-hint">Ver imagen →</span>
+        </div>
+      </article>
+
+      <article class="evento has-image"
+        data-img="assets/img/television.jpg"
+        data-caption="Televisor de mediados del siglo XX. La televisión transformó la comunicación de masas al llevar imagen y sonido a los hogares.">
+        <img class="evento-img" src="assets/img/television.jpg" alt="Televisor antiguo" loading="lazy">
+        <div class="evento-body">
+          <div class="fecha">Décadas de 1920–1930</div>
+          <h3>Televisión</h3>
+          <p>La transmisión de imágenes y sonidos en tiempo real transformó la comunicación de masas y el entretenimiento.</p>
+          <span class="view-hint">Ver imagen →</span>
+        </div>
+      </article>
+    </div>
+  </section>
+
+  <!-- 05 DIGITAL -->
+  <section class="etapa" id="digital" style="--color: var(--accent5)">
+    <div class="etapa-line"></div>
+    <div class="etapa-header">
+      <div class="etapa-number">05</div>
+      <h2>Era digital</h2>
+    </div>
+    <div class="eventos">
+      <article class="evento has-image"
+        data-img="assets/img/arpanet.jpeg"
+        data-caption="ARPANET, la red precursora de Internet desarrollada a finales de la década de 1960.">
+        <img class="evento-img" src="assets/img/arpanet.jpeg" alt="ARPANET" loading="lazy">
+        <div class="evento-body">
+          <div class="fecha">1969</div>
+          <h3>ARPANET</h3>
+          <p>Una de las redes precursoras de Internet, desarrollada por el Departamento de Defensa de EE. UU.</p>
+          <span class="view-hint">Ver imagen →</span>
+        </div>
+      </article>
+
+      <article class="evento has-image"
+        data-img="assets/img/World-Wide-Web.jpg"
+        data-caption="La World Wide Web, creada por Tim Berners-Lee, permitió compartir información de forma sencilla y global a través de Internet.">
+        <img class="evento-img" src="assets/img/World-Wide-Web.jpg" alt="World Wide Web" loading="lazy">
+        <div class="evento-body">
+          <div class="fecha">1989–1991</div>
+          <h3>World Wide Web</h3>
+          <p>Tim Berners-Lee desarrolla la Web en el CERN. Internet se expande y llega progresivamente a hogares y empresas.</p>
+          <span class="view-hint">Ver imagen →</span>
+        </div>
+      </article>
+
+      <article class="evento has-image"
+        data-img="assets/img/smartphone.jpeg"
+        data-caption="Steve Jobs presenta el iPhone en 2007. Los smartphones transformaron la comunicación en móvil, inmediata e interactiva.">
+        <img class="evento-img" src="assets/img/smartphone.jpeg" alt="Presentación del iPhone" loading="lazy">
+        <div class="evento-body">
+          <div class="fecha">Década de 2000</div>
+          <h3>Smartphones y redes sociales</h3>
+          <p>La comunicación se vuelve móvil, inmediata e interactiva con la llegada de los teléfonos inteligentes.</p>
+          <span class="view-hint">Ver imagen →</span>
+        </div>
+      </article>
+
+      <article class="evento has-image"
+        data-img="assets/img/streaming.jpeg"
+        data-caption="Plataformas de streaming que dominan el consumo de vídeo y entretenimiento en la actualidad.">
+        <img class="evento-img" src="assets/img/streaming.jpeg" alt="Streaming" loading="lazy">
+        <div class="evento-body">
+          <div class="fecha">2010 – Actualidad</div>
+          <h3>Streaming e inteligencia artificial</h3>
+          <p>Nuevas formas de transmitir, crear y compartir información impulsadas por el vídeo en streaming y la IA.</p>
+          <span class="view-hint">Ver imagen →</span>
+        </div>
+      </article>
+    </div>
+  </section>
+
+  <div class="conclusion">
+    <h3>La comunicación sigue evolucionando</h3>
+    <p>Desde los primeros gestos y dibujos hasta la inteligencia artificial, la comunicación ha sido fundamental para conectar a las personas, transmitir conocimientos y transformar la sociedad.</p>
+  </div>
+
+</div>
+
+<footer>
+  Historia de la comunicación · Línea de tiempo educativa
+</footer>
+
+<div class="lightbox" id="lightbox" role="dialog" aria-modal="true" aria-label="Imagen ampliada">
+  <div class="lightbox-content">
+    <button class="lightbox-close" id="lightbox-close" aria-label="Cerrar">×</button>
+    <img class="lightbox-img" id="lightbox-img" src="" alt="">
+    <p class="lightbox-caption" id="lightbox-caption"></p>
+  </div>
+</div>
+
+<script>
+const etapas = document.querySelectorAll('.etapa');
+const observer = new IntersectionObserver((entries) => {
+  entries.forEach(entry => {
+    if (entry.isIntersecting) entry.target.classList.add('visible');
+  });
+}, { threshold: 0.12 });
+etapas.forEach(el => observer.observe(el));
+
+const sections = document.querySelectorAll('.etapa');
+const navLinks = document.querySelectorAll('.nav a');
+const navObserver = new IntersectionObserver((entries) => {
+  entries.forEach(entry => {
+    if (entry.isIntersecting) {
+      const id = entry.target.getAttribute('id');
+      navLinks.forEach(link => {
+        link.classList.toggle('active', link.getAttribute('href') === '#' + id);
+      });
+    }
+  });
+}, { threshold: 0.4 });
+sections.forEach(sec => navObserver.observe(sec));
+
+navLinks.forEach(link => {
+  link.addEventListener('click', (e) => {
+    e.preventDefault();
+    const target = document.querySelector(link.getAttribute('href'));
+    if (target) {
+      const top = target.getBoundingClientRect().top + window.pageYOffset - 70;
+      window.scrollTo({ top, behavior: 'smooth' });
+    }
+  });
+});
+
+const lightbox = document.getElementById('lightbox');
+const lightboxImg = document.getElementById('lightbox-img');
+const lightboxCaption = document.getElementById('lightbox-caption');
+const lightboxClose = document.getElementById('lightbox-close');
+
+document.querySelectorAll('.evento.has-image').forEach(card => {
+  card.addEventListener('click', () => {
+    const src = card.dataset.img;
+    const caption = card.dataset.caption || '';
+    if (!src) return;
+    lightboxImg.src = src;
+    lightboxImg.alt = caption;
+    lightboxCaption.textContent = caption;
+    lightbox.classList.add('open');
+    document.body.style.overflow = 'hidden';
+  });
+});
+
+function closeLightbox() {
+  lightbox.classList.remove('open');
+  document.body.style.overflow = '';
+  setTimeout(() => { lightboxImg.src = ''; }, 300);
+}
+
+lightboxClose.addEventListener('click', closeLightbox);
+lightbox.addEventListener('click', (e) => {
+  if (e.target === lightbox) closeLightbox();
+});
+document.addEventListener('keydown', (e) => {
+  if (e.key === 'Escape' && lightbox.classList.contains('open')) closeLightbox();
+});
+</script>
+</body>
+</html>
