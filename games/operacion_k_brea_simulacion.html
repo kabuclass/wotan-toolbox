@@ -93,7 +93,7 @@ const evList=()=>cases[S.caso].ev.map((e,i)=>`<div class="ev"><div><b>${i+1}. ${
 const peek=()=>`<details><summary>Ver el expediente</summary><p>${cases[S.caso].brief}</p>${evList()}</details>`;
 
 const views=[
-()=>head("Son una firma consultora","K-brea S.A., empresa colombiana de productos para el hogar y uso personal (tiendas, web y mensajería), recibe comentarios negativos. La gerencia quiere entender qué pasa.")+
+()=>head("Son una firma consultora","K-brea S.A., empresa de productos para el hogar y uso personal (tiendas, web y mensajería), recibe comentarios negativos. La gerencia quiere entender qué pasa.")+
  `<div class="note"><b>Regla de oro:</b> primero demuestren el problema con evidencias. Todavía no propongan soluciones.</div>
  <label for="name">Tu nombre</label><input type="text" id="name" data-top="name" value="${esc(S.name)}" autocomplete="name">
  <label for="team">Equipo (3 a 5 personas)</label><input type="text" id="team" data-top="team" value="${esc(S.team)}" placeholder="Ej. Equipo 2">
