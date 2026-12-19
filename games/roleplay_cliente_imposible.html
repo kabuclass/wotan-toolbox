@@ -1,0 +1,503 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Role-play: El Cliente Imposible</title>
+  <style>
+    :root {
+      --bg: #F7F5F0;
+      --ink: #1A1A1A;
+      --muted: #7A7A7A;
+      --accent: #7B2D26;
+      --card: #FFFFFF;
+      --soft: #EFEBE3;
+      --hair: #D9D5CC;
+      --success: #2E7D32;
+      --blue: #1565C0;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: "Segoe UI", system-ui, -apple-system, sans-serif;
+      background: var(--bg);
+      color: var(--ink);
+      line-height: 1.5;
+      min-height: 100vh;
+    }
+
+    .container {
+      max-width: 960px;
+      margin: 0 auto;
+      padding: 1.75rem 1.25rem 3.5rem;
+    }
+
+    .eyebrow {
+      font-size: 0.75rem;
+      letter-spacing: 0.18em;
+      color: var(--muted);
+      text-transform: uppercase;
+      margin-bottom: 0.5rem;
+    }
+
+    h1 {
+      font-family: Georgia, "Times New Roman", serif;
+      font-size: 1.9rem;
+      font-weight: 400;
+      margin-bottom: 0.4rem;
+    }
+
+    .subtitle {
+      color: var(--muted);
+      font-size: 1.05rem;
+      margin-bottom: 1.75rem;
+    }
+
+    /* Screens */
+    .screen { display: none; }
+    .screen.visible { display: block; animation: fadeIn 0.3s ease; }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* Cards */
+    .card {
+      background: var(--card);
+      border: 1px solid var(--hair);
+      border-radius: 12px;
+      padding: 1.4rem 1.5rem;
+      margin-bottom: 1.25rem;
+      box-shadow: 0 2px 10px rgba(0,0,0,0.03);
+    }
+
+    .card h2 {
+      font-family: Georgia, serif;
+      font-size: 1.25rem;
+      font-weight: 400;
+      margin-bottom: 0.75rem;
+    }
+
+    .card h3 {
+      font-size: 1rem;
+      margin-bottom: 0.5rem;
+      color: var(--accent);
+    }
+
+    /* Buttons */
+    button {
+      font-family: inherit;
+      font-size: 0.95rem;
+      font-weight: 600;
+      padding: 0.7rem 1.35rem;
+      border-radius: 8px;
+      border: none;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+
+    .btn-primary {
+      background: var(--accent);
+      color: white;
+    }
+    .btn-primary:hover { background: #64241f; }
+
+    .btn-secondary {
+      background: var(--soft);
+      color: var(--ink);
+    }
+    .btn-secondary:hover { background: var(--hair); }
+
+    .actions {
+      display: flex;
+      gap: 0.7rem;
+      flex-wrap: wrap;
+      margin-top: 1.25rem;
+    }
+
+    /* Scenario */
+    .scenario-box {
+      background: var(--soft);
+      border-left: 4px solid var(--accent);
+      padding: 1rem 1.15rem;
+      border-radius: 0 8px 8px 0;
+      margin: 1rem 0;
+      font-size: 0.98rem;
+    }
+
+    .tag {
+      display: inline-block;
+      background: var(--accent);
+      color: white;
+      font-size: 0.7rem;
+      font-weight: 600;
+      letter-spacing: 0.04em;
+      padding: 0.2rem 0.55rem;
+      border-radius: 12px;
+      margin-right: 0.35rem;
+      margin-bottom: 0.35rem;
+      text-transform: uppercase;
+    }
+
+    /* Timer */
+    .timer-wrap {
+      text-align: center;
+      margin: 0 0 1.5rem;
+      background: var(--card);
+      border: 1px solid var(--hair);
+      border-radius: 12px;
+      padding: 1.25rem 1rem;
+    }
+
+    .timer {
+      font-size: 3.2rem;
+      font-weight: 700;
+      font-variant-numeric: tabular-nums;
+      color: var(--accent);
+      letter-spacing: 0.05em;
+    }
+
+    .timer.warning { color: #E65100; }
+    .timer.danger { color: #C62828; }
+
+    .timer-label {
+      font-size: 0.85rem;
+      color: var(--muted);
+      margin-top: 0.25rem;
+    }
+
+    /* Checklist */
+    .checklist {
+      list-style: none;
+    }
+
+    .checklist li {
+      display: flex;
+      align-items: flex-start;
+      gap: 0.7rem;
+      padding: 0.65rem 0;
+      border-bottom: 1px solid var(--hair);
+      font-size: 0.95rem;
+    }
+
+    .checklist li:last-child { border-bottom: none; }
+
+    .checklist input[type="checkbox"] {
+      width: 18px;
+      height: 18px;
+      margin-top: 2px;
+      accent-color: var(--accent);
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+
+    /* Notes */
+    textarea {
+      width: 100%;
+      min-height: 100px;
+      padding: 0.75rem;
+      border: 1px solid var(--hair);
+      border-radius: 8px;
+      font-family: inherit;
+      font-size: 0.95rem;
+      resize: vertical;
+      background: #fff;
+    }
+
+    textarea:focus {
+      outline: none;
+      border-color: var(--accent);
+    }
+
+    /* Round indicator */
+    .round-badge {
+      display: inline-block;
+      background: var(--soft);
+      color: var(--accent);
+      font-size: 0.8rem;
+      font-weight: 700;
+      padding: 0.3rem 0.75rem;
+      border-radius: 20px;
+      margin-bottom: 1rem;
+    }
+
+    /* Instructions list */
+    .steps {
+      list-style: none;
+      counter-reset: step;
+    }
+
+    .steps li {
+      counter-increment: step;
+      position: relative;
+      padding-left: 2.4rem;
+      margin-bottom: 0.9rem;
+      font-size: 0.95rem;
+    }
+
+    .steps li::before {
+      content: counter(step);
+      position: absolute;
+      left: 0;
+      top: 0;
+      width: 1.7rem;
+      height: 1.7rem;
+      background: var(--accent);
+      color: white;
+      font-size: 0.8rem;
+      font-weight: 700;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .roles-simple {
+      display: flex;
+      gap: 1rem;
+      flex-wrap: wrap;
+      margin: 1rem 0 0.5rem;
+    }
+
+    .roles-simple span {
+      background: var(--soft);
+      padding: 0.4rem 0.85rem;
+      border-radius: 20px;
+      font-size: 0.9rem;
+      font-weight: 600;
+      color: var(--accent);
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+
+    <!-- ========== SCREEN 1: INTRO ========== -->
+    <div id="screen-intro" class="screen visible">
+      <p class="eyebrow">Actividad grupal · 1 grupo de 3</p>
+      <h1>El Cliente Imposible</h1>
+      <p class="subtitle">Role-play rápido con rotación de roles</p>
+
+      <div class="card">
+        <h2>¿Cómo funciona?</h2>
+        <ol class="steps">
+          <li>Son <strong>3 personas</strong> y harán <strong>3 rondas</strong> (cada uno pasa por los 3 roles).</li>
+          <li>En cada ronda hay un <strong>Cliente</strong>, un <strong>Asesor</strong> y un <strong>Observador</strong>.</li>
+          <li>El Cliente recibe un perfil difícil y actúa durante <strong>4 minutos</strong>.</li>
+          <li>El Asesor debe resolver la situación aplicando lo aprendido.</li>
+          <li>El Observador usa la checklist y da feedback al final de la ronda.</li>
+          <li>Se rotan los roles y cambia el escenario.</li>
+        </ol>
+
+        <div class="roles-simple">
+          <span>Cliente</span>
+          <span>Asesor</span>
+          <span>Observador</span>
+        </div>
+      </div>
+
+      <div class="actions">
+        <button class="btn-primary" onclick="startRound(0)">Comenzar Ronda 1 →</button>
+      </div>
+    </div>
+
+    <!-- ========== SCREEN 2: ROUND (main play) ========== -->
+    <div id="screen-round" class="screen">
+      <span class="round-badge" id="round-badge">Ronda 1 de 3</span>
+      <h1 id="round-title">Preparados</h1>
+      <p class="subtitle" id="round-subtitle">Revisen el escenario. Cuando estén listos, inicien el cronómetro.</p>
+
+      <!-- Timer (moved above scenario) -->
+      <div class="timer-wrap">
+        <div class="timer" id="timer">4:00</div>
+        <div class="timer-label">Tiempo de role-play</div>
+        <div class="actions" style="justify-content: center; margin-top: 0.75rem;">
+          <button class="btn-primary" id="btn-timer" onclick="toggleTimer()">Iniciar cronómetro</button>
+          <button class="btn-secondary" onclick="resetTimer()">Reiniciar</button>
+        </div>
+      </div>
+
+      <!-- Scenario -->
+      <div class="card" id="scenario-card">
+        <h2>Escenario del cliente</h2>
+        <div id="scenario-tags"></div>
+        <div class="scenario-box" id="scenario-text"></div>
+        <div id="cliente-tips" style="margin-top: 0.75rem; font-size: 0.9rem; color: var(--muted);"></div>
+      </div>
+
+      <!-- Observer checklist -->
+      <div class="card" id="checklist-card">
+        <h2>Checklist del Observador</h2>
+        <p style="font-size: 0.9rem; color: var(--muted); margin-bottom: 0.75rem;">Marca lo que observes durante la interacción. Al terminar, da feedback usando estos puntos.</p>
+        <ul class="checklist" id="checklist">
+          <li><input type="checkbox" id="c1"> <label for="c1"><strong>Escucha activa:</strong> Dejó hablar al cliente sin interrumpir</label></li>
+          <li><input type="checkbox" id="c2"> <label for="c2"><strong>Validación emocional:</strong> Reconoció la emoción del cliente (molestia, duda, etc.)</label></li>
+          <li><input type="checkbox" id="c3"> <label for="c3"><strong>Pregunta de aclaración:</strong> Hizo al menos una pregunta para entender mejor</label></li>
+          <li><input type="checkbox" id="c4"> <label for="c4"><strong>Tono adecuado:</strong> Mantuvo la calma y un tono profesional/empático</label></li>
+          <li><input type="checkbox" id="c5"> <label for="c5"><strong>Confirmación:</strong> Resumió o confirmó lo que entendió</label></li>
+          <li><input type="checkbox" id="c6"> <label for="c6"><strong>Solución o siguiente paso:</strong> Ofreció una acción concreta o camino a seguir</label></li>
+          <li><input type="checkbox" id="c7"> <label for="c7"><strong>Personalización:</strong> Adaptó el lenguaje al tipo de cliente</label></li>
+        </ul>
+
+        <div style="margin-top: 1.25rem;">
+          <label style="font-size: 0.9rem; font-weight: 600; display: block; margin-bottom: 0.4rem;">Notas del Observador (fortalezas + oportunidades)</label>
+          <textarea id="observer-notes" placeholder="Ej: Buena contención al inicio. Podría haber preguntado más sobre el plazo real del cliente..."></textarea>
+        </div>
+      </div>
+
+      <div class="actions">
+        <button class="btn-secondary" onclick="showScreen('intro')">← Volver al inicio</button>
+        <button class="btn-primary" id="btn-next-round" onclick="nextRound()">Siguiente ronda →</button>
+      </div>
+    </div>
+
+    <!-- ========== SCREEN 3: FINAL ========== -->
+    <div id="screen-final" class="screen">
+      <p class="eyebrow">Cierre</p>
+      <h1>¡Rondas completadas!</h1>
+      <p class="subtitle">Los tres pasaron por Cliente, Asesor y Observador.</p>
+
+      <div class="card">
+        <h2>Preguntas de cierre (5 min)</h2>
+        <ul style="margin-left: 1.2rem; font-size: 0.95rem;">
+          <li style="margin-bottom: 0.6rem;">¿Qué fue lo más difícil de atender en el rol de Asesor?</li>
+          <li style="margin-bottom: 0.6rem;">Como Cliente, ¿qué hizo que te sintieras mejor atendido?</li>
+          <li style="margin-bottom: 0.6rem;">¿Qué comportamiento de la checklist viste que más impactó en la interacción?</li>
+          <li style="margin-bottom: 0.6rem;">¿Qué se llevarían para aplicar mañana en una atención real?</li>
+        </ul>
+      </div>
+
+      <div class="card">
+        <h2>Recordatorio clave</h2>
+        <p style="font-size: 1.05rem; color: var(--muted);">
+          Cada cliente es único. La atención excepcional empieza por <strong style="color: var(--ink);">comprenderlo</strong> antes de intentar resolver.
+        </p>
+      </div>
+
+      <div class="actions">
+        <button class="btn-secondary" onclick="location.reload()">Reiniciar actividad</button>
+      </div>
+    </div>
+
+  </div>
+
+  <script>
+    // ===================== DATA =====================
+    const scenarios = [
+      {
+        title: "El cobro fantasma",
+        tags: ["Molesto", "Escéptico"],
+        text: `Llamas muy molesto porque te cobraron un servicio que cancelaste hace 2 meses. Ya hablaste con dos personas antes y nadie te resolvió. No te crees las explicaciones fáciles y quieres que te devuelvan el dinero hoy. Estás impaciente y un poco agresivo en el tono.`,
+        tips: "Consejo para el Cliente: No aceptes la primera explicación genérica. Exige una solución concreta y cuestiona si te dan respuestas vagas."
+      },
+      {
+        title: "El regalo que no llega",
+        tags: ["Exigente", "Indeciso"],
+        text: `Pediste un regalo importante que debía llegar ayer. El tracking está parado. Estás estresado porque es para mañana y no sabes si aceptar una alternativa, pedir reembolso o esperar. Quieres certezas y te frustras si el asesor no te da opciones claras.`,
+        tips: "Consejo para el Cliente: Muestra indecisión real entre opciones. Presiona por plazos concretos y reacciona si te dan respuestas ambiguas."
+      },
+      {
+        title: "El cliente silencioso que duda",
+        tags: ["Silencioso", "Escéptico"],
+        text: `Entraste a la tienda / estás en el chat porque tuviste un problema con el producto. Hablas poco, das respuestas cortas y miras con desconfianza. No te quejas en voz alta, pero dejas claro (con el tono o el silencio) que no estás convencido de lo que te dicen. Necesitas que te pregunten bien para abrirte.`,
+        tips: "Consejo para el Cliente: Sé breve y un poco cerrado al principio. Solo da más información si el Asesor hace buenas preguntas de aclaración."
+      }
+    ];
+
+    let currentRound = 0;
+    let timerInterval = null;
+    let secondsLeft = 240; // 4:00
+    let timerRunning = false;
+
+    // ===================== NAV =====================
+    function showScreen(id) {
+      document.querySelectorAll(".screen").forEach(s => s.classList.remove("visible"));
+      document.getElementById("screen-" + id).classList.add("visible");
+      window.scrollTo(0, 0);
+    }
+
+    // ===================== ROUND LOGIC =====================
+    function startRound(roundIndex) {
+      currentRound = roundIndex;
+      resetTimer();
+      clearChecklist();
+
+      const scenario = scenarios[roundIndex];
+
+      // Update header
+      document.getElementById("round-badge").textContent = `Ronda ${roundIndex + 1} de 3`;
+      document.getElementById("round-title").textContent = scenario.title;
+      document.getElementById("round-subtitle").textContent = "Revisen el escenario. Cuando estén listos, inicien el cronómetro.";
+
+      // Scenario
+      document.getElementById("scenario-tags").innerHTML = scenario.tags.map(t => `<span class="tag">${t}</span>`).join("");
+      document.getElementById("scenario-text").textContent = scenario.text;
+      document.getElementById("cliente-tips").innerHTML = `<em>${scenario.tips}</em>`;
+
+      // Button text
+      const btnNext = document.getElementById("btn-next-round");
+      if (roundIndex < 2) {
+        btnNext.textContent = `Siguiente ronda →`;
+        btnNext.onclick = () => startRound(roundIndex + 1);
+      } else {
+        btnNext.textContent = "Finalizar y ver cierre →";
+        btnNext.onclick = () => showScreen("final");
+      }
+
+      showScreen("round");
+    }
+
+    // ===================== TIMER =====================
+    function updateTimerDisplay() {
+      const m = Math.floor(secondsLeft / 60);
+      const s = secondsLeft % 60;
+      const el = document.getElementById("timer");
+      el.textContent = `${m}:${s.toString().padStart(2, "0")}`;
+
+      el.classList.remove("warning", "danger");
+      if (secondsLeft <= 30) el.classList.add("danger");
+      else if (secondsLeft <= 60) el.classList.add("warning");
+    }
+
+    function toggleTimer() {
+      const btn = document.getElementById("btn-timer");
+      if (timerRunning) {
+        clearInterval(timerInterval);
+        timerRunning = false;
+        btn.textContent = "Continuar";
+      } else {
+        timerRunning = true;
+        btn.textContent = "Pausar";
+        timerInterval = setInterval(() => {
+          if (secondsLeft > 0) {
+            secondsLeft--;
+            updateTimerDisplay();
+          } else {
+            clearInterval(timerInterval);
+            timerRunning = false;
+            btn.textContent = "Tiempo terminado";
+            btn.disabled = true;
+          }
+        }, 1000);
+      }
+    }
+
+    function resetTimer() {
+      clearInterval(timerInterval);
+      timerRunning = false;
+      secondsLeft = 240;
+      updateTimerDisplay();
+      const btn = document.getElementById("btn-timer");
+      btn.textContent = "Iniciar cronómetro";
+      btn.disabled = false;
+    }
+
+    function clearChecklist() {
+      document.querySelectorAll("#checklist input[type=checkbox]").forEach(c => c.checked = false);
+      document.getElementById("observer-notes").value = "";
+    }
+  </script>
+</body>
+</html>

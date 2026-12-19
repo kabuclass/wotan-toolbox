@@ -1,0 +1,840 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>El Cliente Invisible – Diagnóstico de Necesidades</title>
+  <style>
+    :root {
+      --bg: #F7F5F0;
+      --ink: #1A1A1A;
+      --muted: #7A7A7A;
+      --accent: #7B2D26;
+      --card: #FFFFFF;
+      --soft: #EFEBE3;
+      --hair: #D9D5CC;
+      --success: #2E7D32;
+      --error: #C62828;
+      --warning: #E65100;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: "Segoe UI", system-ui, -apple-system, sans-serif;
+      background: var(--bg);
+      color: var(--ink);
+      line-height: 1.5;
+      min-height: 100vh;
+    }
+
+    .container {
+      max-width: 920px;
+      margin: 0 auto;
+      padding: 2rem 1.25rem 4rem;
+    }
+
+    /* Header */
+    header {
+      text-align: center;
+      margin-bottom: 2.5rem;
+    }
+
+    .eyebrow {
+      font-size: 0.75rem;
+      letter-spacing: 0.18em;
+      color: var(--muted);
+      text-transform: uppercase;
+      margin-bottom: 0.6rem;
+    }
+
+    h1 {
+      font-family: Georgia, "Times New Roman", serif;
+      font-size: 2rem;
+      font-weight: 400;
+      color: var(--ink);
+      margin-bottom: 0.5rem;
+    }
+
+    .subtitle {
+      color: var(--muted);
+      font-size: 1.05rem;
+      max-width: 540px;
+      margin: 0 auto;
+    }
+
+    /* Progress */
+    .progress-bar {
+      display: flex;
+      gap: 0.5rem;
+      margin: 2rem 0 1.5rem;
+      justify-content: center;
+    }
+
+    .progress-dot {
+      width: 12px;
+      height: 12px;
+      border-radius: 50%;
+      background: var(--hair);
+      transition: all 0.3s ease;
+    }
+
+    .progress-dot.active {
+      background: var(--accent);
+      transform: scale(1.25);
+    }
+
+    .progress-dot.done {
+      background: var(--accent);
+      opacity: 0.5;
+    }
+
+    /* Card */
+    .case-card {
+      background: var(--card);
+      border: 1px solid var(--hair);
+      border-radius: 12px;
+      padding: 1.75rem 1.75rem 1.5rem;
+      box-shadow: 0 2px 12px rgba(0,0,0,0.04);
+      display: none;
+    }
+
+    .case-card.visible {
+      display: block;
+      animation: fadeIn 0.35s ease;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(8px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .case-header {
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+      margin-bottom: 1.25rem;
+    }
+
+    .channel-badge {
+      background: var(--soft);
+      color: var(--accent);
+      font-size: 0.75rem;
+      font-weight: 600;
+      letter-spacing: 0.06em;
+      padding: 0.3rem 0.7rem;
+      border-radius: 20px;
+      text-transform: uppercase;
+    }
+
+    .case-number {
+      font-size: 0.85rem;
+      color: var(--muted);
+    }
+
+    .scenario {
+      background: var(--soft);
+      border-left: 4px solid var(--accent);
+      padding: 1rem 1.15rem;
+      border-radius: 0 8px 8px 0;
+      margin-bottom: 1.75rem;
+      font-size: 1rem;
+      line-height: 1.55;
+    }
+
+    .scenario strong {
+      color: var(--accent);
+    }
+
+    /* Form sections */
+    .field {
+      margin-bottom: 1.4rem;
+    }
+
+    .field label {
+      display: block;
+      font-size: 0.9rem;
+      font-weight: 600;
+      margin-bottom: 0.45rem;
+      color: var(--ink);
+    }
+
+    .field .hint {
+      font-size: 0.8rem;
+      color: var(--muted);
+      font-weight: 400;
+      margin-left: 0.35rem;
+    }
+
+    select, textarea {
+      width: 100%;
+      padding: 0.7rem 0.85rem;
+      border: 1px solid var(--hair);
+      border-radius: 8px;
+      font-size: 0.95rem;
+      font-family: inherit;
+      background: #fff;
+      color: var(--ink);
+      transition: border-color 0.2s;
+    }
+
+    select:focus, textarea:focus {
+      outline: none;
+      border-color: var(--accent);
+    }
+
+    textarea {
+      min-height: 80px;
+      resize: vertical;
+    }
+
+    /* Buttons */
+    .actions {
+      display: flex;
+      gap: 0.75rem;
+      margin-top: 1.5rem;
+      flex-wrap: wrap;
+    }
+
+    button {
+      font-family: inherit;
+      font-size: 0.95rem;
+      font-weight: 600;
+      padding: 0.7rem 1.4rem;
+      border-radius: 8px;
+      border: none;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+
+    .btn-primary {
+      background: var(--accent);
+      color: white;
+    }
+
+    .btn-primary:hover {
+      background: #64241f;
+    }
+
+    .btn-secondary {
+      background: var(--soft);
+      color: var(--ink);
+    }
+
+    .btn-secondary:hover {
+      background: var(--hair);
+    }
+
+    .btn-primary:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+    }
+
+    /* Feedback */
+    .feedback {
+      margin-top: 1.5rem;
+      padding: 1.25rem;
+      border-radius: 10px;
+      display: none;
+    }
+
+    .feedback.visible {
+      display: block;
+      animation: fadeIn 0.3s ease;
+    }
+
+    .feedback.correct {
+      background: #E8F5E9;
+      border: 1px solid #A5D6A7;
+    }
+
+    .feedback.partial {
+      background: #FFF3E0;
+      border: 1px solid #FFCC80;
+    }
+
+    .feedback.wrong {
+      background: #F0F2F5;
+      border: 1px solid #C5CAD3;
+    }
+
+    .feedback h3 {
+      font-size: 1rem;
+      margin-bottom: 0.6rem;
+    }
+
+    .feedback ul {
+      list-style: none;
+      font-size: 0.9rem;
+    }
+
+    .feedback li {
+      margin-bottom: 0.55rem;
+      padding-left: 0;
+      line-height: 1.45;
+    }
+
+    .score-line {
+      font-weight: 600;
+      margin-top: 0.75rem;
+      font-size: 0.95rem;
+    }
+
+    /* Final results */
+    #results {
+      display: none;
+      text-align: center;
+      padding: 2rem 1rem;
+    }
+
+    #results.visible {
+      display: block;
+      animation: fadeIn 0.4s ease;
+    }
+
+    .score-circle {
+      width: 140px;
+      height: 140px;
+      border-radius: 50%;
+      border: 6px solid var(--accent);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      margin: 0 auto 1.5rem;
+    }
+
+    .score-circle .num {
+      font-size: 2.4rem;
+      font-weight: 700;
+      color: var(--accent);
+      line-height: 1;
+    }
+
+    .score-circle .label {
+      font-size: 0.8rem;
+      color: var(--muted);
+      margin-top: 0.2rem;
+    }
+
+    .results-title {
+      font-family: Georgia, serif;
+      font-size: 1.6rem;
+      margin-bottom: 0.5rem;
+    }
+
+    .results-msg {
+      color: var(--muted);
+      max-width: 480px;
+      margin: 0 auto 1.75rem;
+    }
+
+    .breakdown {
+      text-align: left;
+      background: var(--card);
+      border: 1px solid var(--hair);
+      border-radius: 10px;
+      padding: 1.25rem;
+      margin-bottom: 1.5rem;
+    }
+
+    .breakdown-item {
+      display: flex;
+      justify-content: space-between;
+      padding: 0.5rem 0;
+      border-bottom: 1px solid var(--hair);
+      font-size: 0.95rem;
+    }
+
+    .breakdown-item:last-child {
+      border-bottom: none;
+    }
+
+    .badge {
+      font-size: 0.8rem;
+      font-weight: 600;
+      padding: 0.2rem 0.55rem;
+      border-radius: 12px;
+    }
+
+    .badge-ok { background: #E8F5E9; color: var(--success); }
+    .badge-mid { background: #FFF3E0; color: var(--warning); }
+    .badge-no { background: #FFEBEE; color: var(--error); }
+
+    /* Intro screen */
+    #intro {
+      text-align: center;
+      max-width: 580px;
+      margin: 0 auto;
+    }
+
+    #intro .instructions {
+      background: var(--card);
+      border: 1px solid var(--hair);
+      border-radius: 12px;
+      padding: 1.5rem;
+      text-align: left;
+      margin: 1.75rem 0;
+      font-size: 0.95rem;
+    }
+
+    #intro .instructions li {
+      margin-bottom: 0.55rem;
+      margin-left: 1.2rem;
+    }
+
+    #intro .instructions strong {
+      color: var(--accent);
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <!-- INTRO -->
+    <div id="intro">
+      <p class="eyebrow">Actividad individual</p>
+      <h1>El Cliente Invisible</h1>
+      <p class="subtitle">Diagnóstico de necesidades, expectativas y tipo de cliente</p>
+
+      <div class="instructions">
+        <p style="margin-bottom: 0.8rem;"><strong>¿Qué vas a hacer?</strong></p>
+        <ul>
+          <li>Recibirás <strong>4 casos reales</strong> de clientes (chat, llamada, email y presencial).</li>
+          <li>En cada uno deberás identificar:
+            <ul style="margin-top: 0.4rem;">
+              <li>Necesidad real vs. expectativa</li>
+              <li>Nivel de la pirámide de Maslow</li>
+              <li>Tipo de cliente</li>
+              <li>Una buena pregunta de aclaración</li>
+            </ul>
+          </li>
+          <li>Al enviar cada caso recibirás feedback inmediato.</li>
+          <li>Al final verás tu puntuación total y un resumen.</li>
+        </ul>
+        <p style="margin-top: 1rem; color: var(--muted); font-size: 0.9rem;">Tiempo estimado: 12–15 minutos</p>
+      </div>
+
+      <button class="btn-primary" onclick="startActivity()">Comenzar actividad</button>
+    </div>
+
+    <!-- PROGRESS + CASES -->
+    <div id="activity" style="display: none;">
+      <div class="progress-bar" id="progress"></div>
+
+      <!-- Case cards will be injected here -->
+      <div id="cases-container"></div>
+    </div>
+
+    <!-- RESULTS -->
+    <div id="results">
+      <div class="score-circle">
+        <span class="num" id="final-score">0</span>
+        <span class="label">de 16 pts</span>
+      </div>
+      <h2 class="results-title" id="results-title">¡Bien hecho!</h2>
+      <p class="results-msg" id="results-msg"></p>
+
+      <div class="breakdown" id="breakdown"></div>
+
+      <button class="btn-primary" onclick="location.reload()">Volver a intentar</button>
+    </div>
+  </div>
+
+  <script>
+    // ===================== DATA =====================
+    const cases = [
+      {
+        id: 1,
+        channel: "Chat",
+        scenario: `"Buenas, pedí el pedido #45821 hace 4 días y el tracking sigue diciendo 'en preparación'. Necesito el producto para el viernes sí o sí porque es un regalo. ¿Me pueden decir qué está pasando?"`,
+        answers: {
+          necesidad: "resolver_retraso",
+          expectativa: "rapidez_claridad",
+          maslow: "seguridad",
+          tipo: "exigente",
+          pregunta: "Confirmar fecha límite y ofrecer alternativas concretas"
+        },
+        options: {
+          necesidad: [
+            { value: "resolver_retraso", label: "Resolver el retraso del pedido a tiempo" },
+            { value: "queja_general", label: "Expresar una queja general sobre el servicio" },
+            { value: "cambiar_producto", label: "Cambiar el producto por otro" },
+            { value: "solo_info", label: "Solo obtener información del tracking" }
+          ],
+          expectativa: [
+            { value: "rapidez_claridad", label: "Respuesta rápida + solución concreta antes del viernes" },
+            { value: "disculpas", label: "Solo una disculpa formal" },
+            { value: "descuento", label: "Un descuento por las molestias" },
+            { value: "nada", label: "No espera nada especial" }
+          ],
+          maslow: [
+            { value: "fisiologicas", label: "Fisiológicas (necesidades básicas)" },
+            { value: "seguridad", label: "Seguridad (confianza y estabilidad)" },
+            { value: "sociales", label: "Sociales (pertenencia)" },
+            { value: "estima", label: "Estima (reconocimiento)" },
+            { value: "autorrealizacion", label: "Autorrealización" }
+          ],
+          tipo: [
+            { value: "indeciso", label: "Indeciso" },
+            { value: "exigente", label: "Exigente" },
+            { value: "molesto", label: "Molesto" },
+            { value: "silencioso", label: "Silencioso" },
+            { value: "esceptico", label: "Escéptico" },
+            { value: "recurrente", label: "Recurrente" }
+          ]
+        },
+        feedback: {
+          necesidad: "La necesidad real es que el producto llegue antes del viernes (regalo). El tracking es solo el síntoma.",
+          expectativa: "Espera claridad y una solución concreta (reenvío, prioridad, alternativa), no solo una disculpa.",
+          maslow: "Está en Seguridad: necesita confianza de que el pedido llegará y no fallará.",
+          tipo: "Es exigente: tiene un plazo claro, es directo y espera estándares altos.",
+          pregunta: "Ejemplo fuerte: «Para asegurarme de ayudarte bien: ¿el regalo es para el viernes en la mañana o puede llegar hasta el jueves por la noche?»"
+        }
+      },
+      {
+        id: 2,
+        channel: "Llamada",
+        scenario: `"¡Ya llevo casi 25 minutos en espera! Me cobraron dos veces la misma factura y nadie me da una respuesta clara. Estoy muy molesto y quiero que me devuelvan el dinero ya."`,
+        answers: {
+          necesidad: "devolucion_doble_cargo",
+          expectativa: "solucion_inmediata_respeto",
+          maslow: "seguridad",
+          tipo: "molesto",
+          pregunta: "Validar emoción + confirmar datos del cargo"
+        },
+        options: {
+          necesidad: [
+            { value: "devolucion_doble_cargo", label: "Recuperar el dinero del cobro duplicado" },
+            { value: "quejarse", label: "Quejarse del tiempo de espera" },
+            { value: "cambiar_plan", label: "Cambiar de plan o servicio" },
+            { value: "hablar_supervisor", label: "Hablar con un supervisor" }
+          ],
+          expectativa: [
+            { value: "solucion_inmediata_respeto", label: "Solución inmediata + ser tratado con respeto" },
+            { value: "disculpa_sola", label: "Solo una disculpa" },
+            { value: "compensacion_extra", label: "Una compensación extra por el tiempo" },
+            { value: "nada", label: "No tiene expectativas claras" }
+          ],
+          maslow: [
+            { value: "fisiologicas", label: "Fisiológicas" },
+            { value: "seguridad", label: "Seguridad (confianza y control)" },
+            { value: "sociales", label: "Sociales" },
+            { value: "estima", label: "Estima" },
+            { value: "autorrealizacion", label: "Autorrealización" }
+          ],
+          tipo: [
+            { value: "indeciso", label: "Indeciso" },
+            { value: "exigente", label: "Exigente" },
+            { value: "molesto", label: "Molesto" },
+            { value: "silencioso", label: "Silencioso" },
+            { value: "esceptico", label: "Escéptico" },
+            { value: "recurrente", label: "Recurrente" }
+          ]
+        },
+        feedback: {
+          necesidad: "La necesidad real es la devolución del cobro duplicado. El tiempo de espera y el tono son la emoción, no el problema de fondo.",
+          expectativa: "Espera resolución rápida y sentirse escuchado/respetado después de la larga espera.",
+          maslow: "Seguridad: perdió control sobre su dinero y necesita recuperarlo y recuperar confianza.",
+          tipo: "Cliente molesto: llega con frustración acumulada. Primero contención, luego solución.",
+          pregunta: "Ejemplo: «Entiendo perfectamente tu molestia. Para resolverlo ya, ¿me confirmas el número de factura o los últimos 4 dígitos de la tarjeta?»"
+        }
+      },
+      {
+        id: 3,
+        channel: "Email",
+        scenario: `"Buenas tardes. Llevo casi 2 años siendo cliente y siento que nunca me reconocen. Siempre recibo las mismas ofertas genéricas que los clientes nuevos. Estoy evaluando otras opciones del mercado. Atentamente."`,
+        answers: {
+          necesidad: "reconocimiento_valor",
+          expectativa: "trato_diferenciado",
+          maslow: "estima",
+          tipo: "recurrente",
+          pregunta: "Explorar qué tipo de reconocimiento valora"
+        },
+        options: {
+          necesidad: [
+            { value: "reconocimiento_valor", label: "Sentirse valorado y reconocido como cliente fiel" },
+            { value: "mejores_precios", label: "Conseguir mejores precios" },
+            { value: "cambiar_producto", label: "Cambiar de producto o servicio" },
+            { value: "queja_ofertas", label: "Quejarse de las ofertas genéricas" }
+          ],
+          expectativa: [
+            { value: "trato_diferenciado", label: "Un trato diferenciado y personalizado por su antigüedad" },
+            { value: "descuento", label: "Un descuento inmediato" },
+            { value: "disculpa", label: "Solo una disculpa" },
+            { value: "nada", label: "No espera respuesta" }
+          ],
+          maslow: [
+            { value: "fisiologicas", label: "Fisiológicas" },
+            { value: "seguridad", label: "Seguridad" },
+            { value: "sociales", label: "Sociales" },
+            { value: "estima", label: "Estima (reconocimiento y status)" },
+            { value: "autorrealizacion", label: "Autorrealización" }
+          ],
+          tipo: [
+            { value: "indeciso", label: "Indeciso" },
+            { value: "exigente", label: "Exigente" },
+            { value: "molesto", label: "Molesto" },
+            { value: "silencioso", label: "Silencioso" },
+            { value: "esceptico", label: "Escéptico" },
+            { value: "recurrente", label: "Recurrente" }
+          ]
+        },
+        feedback: {
+          necesidad: "La necesidad profunda es reconocimiento y sentirse importante. Las ofertas genéricas son el síntoma de que no se siente valorado.",
+          expectativa: "Espera un trato diferenciado, no solo un cupón. Quiere sentirse «cliente especial».",
+          maslow: "Estima: busca reconocimiento, status y ser valorado por su lealtad.",
+          tipo: "Cliente recurrente: valora la relación a largo plazo y el reconocimiento. Es un riesgo de abandono alto.",
+          pregunta: "Ejemplo: «Gracias por tu sinceridad y por estos casi 2 años. ¿Qué tipo de reconocimiento o beneficio te haría sentir realmente valorado como cliente?»"
+        }
+      },
+      {
+        id: 4,
+        channel: "Presencial",
+        scenario: `Un cliente entra a la tienda, mira varios modelos de auriculares, pregunta el precio de tres de ellos, los compara en su teléfono y dice: «No sé… todos se ven parecidos. Tal vez vuelva otro día». No se queja, pero tampoco se decide.`,
+        answers: {
+          necesidad: "orientacion_decision",
+          expectativa: "ayuda_sin_presion",
+          maslow: "seguridad",
+          tipo: "indeciso",
+          pregunta: "Preguntas abiertas para descubrir criterios de decisión"
+        },
+        options: {
+          necesidad: [
+            { value: "orientacion_decision", label: "Recibir orientación clara para decidir con seguridad" },
+            { value: "precio_bajo", label: "Encontrar el precio más bajo" },
+            { value: "irse", label: "Solo mirar y no comprar" },
+            { value: "comparar", label: "Comparar con otras tiendas" }
+          ],
+          expectativa: [
+            { value: "ayuda_sin_presion", label: "Ayuda experta sin presión de venta" },
+            { value: "descuento", label: "Un descuento para decidirse" },
+            { value: "dejarlo_solo", label: "Que lo dejen solo" },
+            { value: "rapidez", label: "Una respuesta muy rápida" }
+          ],
+          maslow: [
+            { value: "fisiologicas", label: "Fisiológicas" },
+            { value: "seguridad", label: "Seguridad (evitar equivocarse)" },
+            { value: "sociales", label: "Sociales" },
+            { value: "estima", label: "Estima" },
+            { value: "autorrealizacion", label: "Autorrealización" }
+          ],
+          tipo: [
+            { value: "indeciso", label: "Indeciso" },
+            { value: "exigente", label: "Exigente" },
+            { value: "molesto", label: "Molesto" },
+            { value: "silencioso", label: "Silencioso" },
+            { value: "esceptico", label: "Escéptico" },
+            { value: "recurrente", label: "Recurrente" }
+          ]
+        },
+        feedback: {
+          necesidad: "Necesita orientación para decidir con confianza. No tiene claro qué criterio es más importante para él.",
+          expectativa: "Espera ayuda profesional y paciente, sin sentirse presionado a comprar.",
+          maslow: "Seguridad: teme equivocarse en la compra y perder dinero o quedar insatisfecho.",
+          tipo: "Cliente indeciso: duda, compara mucho y necesita guía clara y sin presión.",
+          pregunta: "Ejemplo: «Para ayudarte a elegir mejor, ¿qué es lo más importante para ti: la duración de batería, la calidad de sonido o la comodidad para usar muchas horas?»"
+        }
+      }
+    ];
+
+    // ===================== STATE =====================
+    let currentCase = 0;
+    let scores = []; // { caseId, points, max: 4 }
+
+    // ===================== RENDER =====================
+    function startActivity() {
+      document.getElementById("intro").style.display = "none";
+      document.getElementById("activity").style.display = "block";
+      renderProgress();
+      renderCase(0);
+    }
+
+    function renderProgress() {
+      const bar = document.getElementById("progress");
+      bar.innerHTML = cases.map((_, i) => {
+        let cls = "progress-dot";
+        if (i < currentCase) cls += " done";
+        if (i === currentCase) cls += " active";
+        return `<div class="${cls}"></div>`;
+      }).join("");
+    }
+
+    function renderCase(index) {
+      currentCase = index;
+      renderProgress();
+      const c = cases[index];
+      const container = document.getElementById("cases-container");
+
+      container.innerHTML = `
+        <div class="case-card visible" id="case-${c.id}">
+          <div class="case-header">
+            <span class="channel-badge">${c.channel}</span>
+            <span class="case-number">Caso ${c.id} de ${cases.length}</span>
+          </div>
+
+          <div class="scenario">
+            ${c.scenario}
+          </div>
+
+          <form id="form-${c.id}" onsubmit="return submitCase(event, ${c.id})">
+            <div class="field">
+              <label>1. ¿Cuál es la <strong>necesidad real</strong> del cliente?</label>
+              <select name="necesidad" required>
+                <option value="">Selecciona una opción…</option>
+                ${c.options.necesidad.map(o => `<option value="${o.value}">${o.label}</option>`).join("")}
+              </select>
+            </div>
+
+            <div class="field">
+              <label>2. ¿Qué <strong>expectativa</strong> tiene principalmente?</label>
+              <select name="expectativa" required>
+                <option value="">Selecciona una opción…</option>
+                ${c.options.expectativa.map(o => `<option value="${o.value}">${o.label}</option>`).join("")}
+              </select>
+            </div>
+
+            <div class="field">
+              <label>3. ¿En qué nivel de la <strong>pirámide de Maslow</strong> se encuentra principalmente?</label>
+              <select name="maslow" required>
+                <option value="">Selecciona una opción…</option>
+                ${c.options.maslow.map(o => `<option value="${o.value}">${o.label}</option>`).join("")}
+              </select>
+            </div>
+
+            <div class="field">
+              <label>4. ¿Qué <strong>tipo de cliente</strong> es?</label>
+              <select name="tipo" required>
+                <option value="">Selecciona una opción…</option>
+                ${c.options.tipo.map(o => `<option value="${o.value}">${o.label}</option>`).join("")}
+              </select>
+            </div>
+
+            <div class="field">
+              <label>5. Escribe una buena <strong>pregunta de aclaración</strong> <span class="hint">(opcional pero recomendado)</span></label>
+              <textarea name="pregunta" placeholder="Ej: Para ayudarte mejor, ¿me podrías confirmar…?"></textarea>
+            </div>
+
+            <div class="actions">
+              <button type="submit" class="btn-primary" id="btn-submit-${c.id}">Enviar diagnóstico</button>
+            </div>
+          </form>
+
+          <div class="feedback" id="feedback-${c.id}"></div>
+        </div>
+      `;
+    }
+
+    function submitCase(e, caseId) {
+      e.preventDefault();
+      const form = document.getElementById(`form-${caseId}`);
+      const data = new FormData(form);
+      const c = cases.find(x => x.id === caseId);
+
+      let points = 0;
+      const results = [];
+
+      // Check each field
+      const checks = [
+        { key: "necesidad", label: "Necesidad real" },
+        { key: "expectativa", label: "Expectativa" },
+        { key: "maslow", label: "Nivel de Maslow" },
+        { key: "tipo", label: "Tipo de cliente" }
+      ];
+
+      checks.forEach(ch => {
+        const userVal = data.get(ch.key);
+        const correct = userVal === c.answers[ch.key];
+        if (correct) points++;
+        results.push({
+          label: ch.label,
+          correct,
+          explanation: c.feedback[ch.key]
+        });
+      });
+
+      // Store score
+      scores.push({ caseId, points, max: 4 });
+
+      // Build feedback HTML
+      const fb = document.getElementById(`feedback-${caseId}`);
+      let statusClass = points === 4 ? "correct" : points >= 2 ? "partial" : "wrong";
+      let statusTitle = points === 4 ? "¡Excelente diagnóstico!" : points >= 2 ? "Buen intento, hay puntos a mejorar" : "Revisa estos puntos clave";
+
+      fb.className = `feedback visible ${statusClass}`;
+      fb.innerHTML = `
+        <h3>${statusTitle} (${points}/4)</h3>
+        <ul>
+          ${results.map(r => `
+            <li>
+              ${r.correct ? "✅" : "❌"} <strong>${r.label}:</strong> ${r.explanation}
+            </li>
+          `).join("")}
+          <li>
+            💡 <strong>Pregunta de aclaración:</strong> ${c.feedback.pregunta}
+          </li>
+        </ul>
+        <p class="score-line">Puntos de este caso: <strong>${points} / 4</strong></p>
+      `;
+
+      // Disable form
+      form.querySelectorAll("select, textarea, button").forEach(el => el.disabled = true);
+
+      // Next button
+      const actions = form.querySelector(".actions");
+      if (currentCase < cases.length - 1) {
+        actions.innerHTML = `<button class="btn-primary" onclick="renderCase(${currentCase + 1})">Siguiente caso →</button>`;
+      } else {
+        actions.innerHTML = `<button class="btn-primary" onclick="showResults()">Ver resultados finales</button>`;
+      }
+
+      return false;
+    }
+
+    function showResults() {
+      document.getElementById("activity").style.display = "none";
+      const total = scores.reduce((sum, s) => sum + s.points, 0);
+      const max = scores.length * 4;
+
+      document.getElementById("final-score").textContent = total;
+
+      let title, msg;
+      if (total >= 14) {
+        title = "¡Diagnóstico excelente!";
+        msg = "Tienes una mirada muy precisa sobre las necesidades reales del cliente. Estás listo para aplicar esto en situaciones reales.";
+      } else if (total >= 10) {
+        title = "¡Muy buen trabajo!";
+        msg = "Identificas bien la mayoría de los elementos. Sigue prestando atención a la diferencia entre necesidad y expectativa.";
+      } else if (total >= 6) {
+        title = "Buen punto de partida";
+        msg = "Ya captas varios conceptos clave. Te recomendamos revisar especialmente Maslow y los tipos de cliente.";
+      } else {
+        title = "Sigue practicando";
+        msg = "Esta actividad es para entrenar el ojo. Vuelve a intentarlo prestando más atención a lo que el cliente realmente necesita.";
+      }
+
+      document.getElementById("results-title").textContent = title;
+      document.getElementById("results-msg").textContent = msg;
+
+      // Breakdown
+      const breakdown = document.getElementById("breakdown");
+      breakdown.innerHTML = scores.map((s, i) => {
+        const c = cases[i];
+        let badgeClass = s.points === 4 ? "badge-ok" : s.points >= 2 ? "badge-mid" : "badge-no";
+        let badgeText = s.points === 4 ? "Excelente" : s.points >= 2 ? "Parcial" : "A mejorar";
+        return `
+          <div class="breakdown-item">
+            <span>Caso ${c.id} – ${c.channel}</span>
+            <span><span class="badge ${badgeClass}">${badgeText}</span> &nbsp; ${s.points}/4</span>
+          </div>
+        `;
+      }).join("");
+
+      document.getElementById("results").classList.add("visible");
+    }
+  </script>
+</body>
+</html>
